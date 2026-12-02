@@ -7,27 +7,25 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Экран входа и регистрации -->
+    <!-- Экран входа -->
     <div id="login-screen" class="screen active">
         <div class="login-box">
             <h1>🚀 Innovative Chat</h1>
             <p>Текстовый и голосовой чат нового поколения</p>
             
-            <!-- Форма ВХОДА -->
-            <div id="login-form">
-                <input type="email" id="login-email" placeholder="Email" class="auth-input">
-                <input type="password" id="login-password" placeholder="Пароль" class="auth-input">
-                <button id="login-btn" class="primary-btn">Войти</button>
+            <form id="login-form" onsubmit="return false;">
+                <input type="email" id="login-email" placeholder="Email" class="auth-input" autocomplete="email">
+                <input type="password" id="login-password" placeholder="Пароль" class="auth-input" autocomplete="current-password">
+                <button type="button" id="login-btn" class="primary-btn">Войти</button>
                 <p class="toggle-text">Нет аккаунта? <a href="#" id="show-register">Зарегистрироваться</a></p>
-            </div>
+            </form>
 
-            <!-- Форма РЕГИСТРАЦИИ -->
-            <div id="register-form" style="display: none;">
-                <input type="email" id="reg-email" placeholder="Email" class="auth-input">
-                <input type="password" id="reg-password" placeholder="Пароль (мин. 6 символов)" class="auth-input">
-                <button id="register-btn" class="primary-btn">Зарегистрироваться</button>
+            <form id="register-form" style="display: none;" onsubmit="return false;">
+                <input type="email" id="reg-email" placeholder="Email" class="auth-input" autocomplete="email">
+                <input type="password" id="reg-password" placeholder="Пароль (мин. 6 символов)" class="auth-input" autocomplete="new-password">
+                <button type="button" id="register-btn" class="primary-btn">Зарегистрироваться</button>
                 <p class="toggle-text">Уже есть аккаунт? <a href="#" id="show-login">Войти</a></p>
-            </div>
+            </form>
 
             <div class="divider"><span>ИЛИ</span></div>
 
@@ -38,7 +36,7 @@
         </div>
     </div>
 
-    <!-- Главный экран приложения -->
+    <!-- Главный экран -->
     <div id="main-screen" class="screen">
         <div class="sidebar">
             <div class="user-info">
@@ -79,21 +77,40 @@
             </div>
         </div>
 
+        <!-- Панель активного звонка -->
         <div id="voice-chat" class="voice-chat hidden">
+            <div class="voice-status">
+                <div class="pulse-dot"></div>
+                <span id="call-status-text">Звонок...</span>
+            </div>
             <div class="voice-controls">
                 <button id="mute-btn">🔇 Микрофон выкл.</button>
                 <button id="end-call-btn">📞 Завершить</button>
             </div>
             <audio id="remote-audio" autoplay></audio>
         </div>
+
+        <!-- Панель входящего звонка -->
+        <div id="incoming-call" class="incoming-call hidden">
+            <div class="incoming-content">
+                <img id="caller-avatar" src="" class="caller-avatar">
+                <div>
+                    <div class="caller-name" id="caller-name">Неизвестный</div>
+                    <div class="caller-status">Входящий голосовой звонок</div>
+                </div>
+                <div class="call-actions">
+                    <button id="accept-call-btn" class="accept-btn">✅ Принять</button>
+                    <button id="reject-call-btn" class="reject-btn">❌ Отклонить</button>
+                </div>
+            </div>
+        </div>
     </div>
 
-    <!-- Firebase SDK (Compat версия для простоты) -->
+    <!-- Firebase SDK -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
     
-    <!-- Наши скрипты -->
     <script src="firebase-config.js"></script>
     <script src="auth.js"></script>
     <script src="chat.js"></script>
