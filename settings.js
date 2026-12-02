@@ -1,4 +1,3 @@
-// Навигация по настройкам
 document.querySelectorAll('.settings-nav-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.settings-nav-btn').forEach(b => b.classList.remove('active'));
@@ -9,7 +8,6 @@ document.querySelectorAll('.settings-nav-btn').forEach(btn => {
     });
 });
 
-// Открытие/закрытие настроек
 document.getElementById('settings-btn').addEventListener('click', () => {
     document.getElementById('settings-modal').classList.remove('hidden');
     loadSettings();
@@ -19,7 +17,6 @@ document.getElementById('close-settings').addEventListener('click', () => {
     document.getElementById('settings-modal').classList.add('hidden');
 });
 
-// Загрузка настроек
 async function loadSettings() {
     if (!currentUser || !currentUserData) return;
     
@@ -40,7 +37,6 @@ async function loadSettings() {
     
     document.getElementById('settings-notification-sound').checked = settings.notificationSound !== false;
     document.getElementById('settings-desktop-notifications').checked = settings.desktopNotifications || false;
-    document.getElementById('settings-channel-sound').value = settings.channelSound || 'all';
     
     document.getElementById('settings-input-volume').value = settings.inputVolume || 100;
     document.getElementById('settings-output-volume').value = settings.outputVolume || 100;
@@ -48,11 +44,9 @@ async function loadSettings() {
     
     document.getElementById('settings-language').value = settings.language || 'ru';
     
-    // Загружаем устройства
     loadAudioDevices();
 }
 
-// Загрузка аудиоустройств
 async function loadAudioDevices() {
     try {
         const devices = await navigator.mediaDevices.enumerateDevices();
@@ -81,7 +75,6 @@ async function loadAudioDevices() {
     }
 }
 
-// Сохранение никнейма
 document.getElementById('save-username-btn').addEventListener('click', async () => {
     const username = document.getElementById('settings-username').value.trim();
     
@@ -107,7 +100,6 @@ document.getElementById('save-username-btn').addEventListener('click', async () 
     }
 });
 
-// Смена пароля
 document.getElementById('change-password-btn').addEventListener('click', async () => {
     const newPassword = document.getElementById('settings-new-password').value;
     
@@ -126,7 +118,6 @@ document.getElementById('change-password-btn').addEventListener('click', async (
     }
 });
 
-// Сохранение аватара
 document.getElementById('save-avatar-btn').addEventListener('click', async () => {
     const avatarUrl = document.getElementById('settings-avatar-url').value.trim();
     
@@ -146,7 +137,6 @@ document.getElementById('save-avatar-btn').addEventListener('click', async () =>
     }
 });
 
-// Сохранение статуса
 document.getElementById('settings-status').addEventListener('change', async (e) => {
     const status = e.target.value;
     
@@ -160,7 +150,6 @@ document.getElementById('settings-status').addEventListener('change', async (e) 
     }
 });
 
-// Сохранение био
 document.getElementById('save-bio-btn').addEventListener('click', async () => {
     const bio = document.getElementById('settings-bio').value.trim();
     
@@ -174,7 +163,6 @@ document.getElementById('save-bio-btn').addEventListener('click', async () => {
     }
 });
 
-// Сохранение кастомного статуса
 document.getElementById('save-custom-status-btn').addEventListener('click', async () => {
     const customStatus = document.getElementById('settings-custom-status').value.trim();
     
@@ -189,7 +177,6 @@ document.getElementById('save-custom-status-btn').addEventListener('click', asyn
     }
 });
 
-// Тема
 document.getElementById('settings-theme').addEventListener('change', (e) => {
     const theme = e.target.value;
     document.body.className = theme === 'light' ? 'light-theme' : '';
@@ -202,20 +189,17 @@ document.getElementById('settings-theme').addEventListener('change', (e) => {
     }
 });
 
-// Размер шрифта
 document.getElementById('settings-font-size').addEventListener('input', (e) => {
     const size = e.target.value;
     document.getElementById('font-size-value').textContent = size + 'px';
     document.documentElement.style.setProperty('--font-size', size + 'px');
 });
 
-// Компактный режим
 document.getElementById('settings-compact-mode').addEventListener('change', (e) => {
     const compact = e.target.checked;
     document.body.classList.toggle('compact-mode', compact);
 });
 
-// Уведомления
 document.getElementById('settings-notification-sound').addEventListener('change', (e) => {
     if (currentUserData) {
         currentUserData.settings.notificationSound = e.target.checked;
@@ -242,7 +226,6 @@ document.getElementById('settings-desktop-notifications').addEventListener('chan
     }
 });
 
-// Язык
 document.getElementById('settings-language').addEventListener('change', (e) => {
     const lang = e.target.value;
     if (currentUserData) {

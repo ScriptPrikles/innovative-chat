@@ -1,7 +1,6 @@
 let localStream = null;
-let peerConnections = {};
-let currentVoiceChannel = null;
 let isInVoiceChannel = false;
+let currentVoiceChannel = null;
 
 async function joinVoiceChannel(channelId, channelData) {
     if (isInVoiceChannel) {
@@ -23,7 +22,6 @@ async function joinVoiceChannel(channelId, channelData) {
         
         document.getElementById('chat-name').textContent = `🔊 ${channelData.name}`;
         
-        // Здесь должна быть логика WebRTC для подключения к другим пользователям
         console.log('Подключились к голосовому каналу:', channelData.name);
         
     } catch (error) {
@@ -36,9 +34,6 @@ function leaveVoiceChannel() {
         localStream.getTracks().forEach(track => track.stop());
         localStream = null;
     }
-    
-    Object.values(peerConnections).forEach(pc => pc.close());
-    peerConnections = {};
     
     isInVoiceChannel = false;
     currentVoiceChannel = null;

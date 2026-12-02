@@ -8,7 +8,6 @@ const firebaseConfig = {
   measurementId: "G-Y5HE7LNCB6"
 };
 
-// Инициализация
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();

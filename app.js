@@ -1,11 +1,9 @@
 console.log("🚀 Innovative Chat запущен!");
 
-// Обработка ошибок
 window.addEventListener('error', (e) => {
     console.error('Ошибка:', e.error);
 });
 
-// Закрытие модалок по клику вне
 document.querySelectorAll('.modal').forEach(modal => {
     modal.addEventListener('click', (e) => {
         if (e.target === modal) {
@@ -14,9 +12,15 @@ document.querySelectorAll('.modal').forEach(modal => {
     });
 });
 
-// Горячие клавиши
 document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
         document.querySelectorAll('.modal').forEach(m => m.classList.add('hidden'));
+    }
+});
+
+document.addEventListener('click', (e) => {
+    const contextMenu = document.getElementById('context-menu');
+    if (!contextMenu.contains(e.target)) {
+        contextMenu.classList.add('hidden');
     }
 });

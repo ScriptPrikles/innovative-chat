@@ -1,8 +1,10 @@
 let currentChannelId = null;
-let currentChannelType = null; // 'text' или 'dm'
+let currentChannelType = null;
 let currentServerId = null;
+let currentChatPartner = null;
 let messagesListener = null;
 let channelsListener = null;
+let typingTimeout = null;
 
 // Кнопки
 document.getElementById('home-btn').addEventListener('click', () => showHome());
@@ -24,6 +26,11 @@ document.getElementById('confirm-add-friend').addEventListener('click', addFrien
 
 document.getElementById('message-input').addEventListener('keypress', (e) => {
     if (e.key === 'Enter') sendMessage();
+    handleTyping();
+});
+
+document.getElementById('toggle-members-btn').addEventListener('click', () => {
+    document.getElementById('members-panel').classList.toggle('hidden');
 });
 
 // ===== СЕРВЕРЫ =====
@@ -42,18 +49,15 @@ async function createServer() {
             icon: icon || null,
             ownerId: currentUser.uid,
             members: [currentUser.uid],
-            channels: [],
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         
-        // Создаём текстовый канал по умолчанию
-        const channelRef = await db.collection('servers').doc(serverRef.id).collection('channels').add({
+        await db.collection('servers').doc(serverRef.id).collection('channels').add({
             name: 'общий',
             type: 'text',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
         });
         
-        // Добавляем сервер пользователю
         await db.collection('users').doc(currentUser.uid).update({
             servers: firebase.firestore.FieldValue.arrayUnion(serverRef.id)
         });
@@ -88,7 +92,7 @@ async function loadServers() {
         serverEl.title = server.name;
         
         if (server.icon) {
-            serverEl.innerHTML = `<img src="${server.icon}" style="width:100%;height:100%;border-radius:inherit;object-fit:cover;">`;
+            serverEl.innerHTML = `<img src="${server.icon}">`;
         } else {
             serverEl.innerHTML = server.name.charAt(0).toUpperCase();
         }
@@ -101,17 +105,15 @@ async function loadServers() {
 async function selectServer(serverId, serverData) {
     currentServerId = serverId;
     
-    // Активируем иконку сервера
     document.querySelectorAll('.server-icon').forEach(el => el.classList.remove('active'));
     event.currentTarget.classList.add('active');
     
-    // Показываем вкладку сервера
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.getElementById('server-tab').classList.add('active');
     
     document.getElementById('sidebar-title').textContent = serverData.name;
+    document.getElementById('server-settings-btn').classList.remove('hidden');
     
-    // Загружаем каналы
     loadChannels(serverId);
 }
 
@@ -168,10 +170,10 @@ function showHome() {
     document.getElementById('dm-tab').classList.add('active');
     
     document.getElementById('sidebar-title').textContent = 'Личные сообщения';
+    document.getElementById('server-settings-btn').classList.add('hidden');
     document.getElementById('chat-name').textContent = 'Выберите друга';
     
     if (window.loadFriends) window.loadFriends();
-    if (window.loadDMChats) window.loadDMChats();
 }
 
 async function addFriend() {
@@ -198,7 +200,6 @@ async function addFriend() {
             return;
         }
         
-        // Добавляем в друзья (в обе стороны)
         await db.collection('users').doc(currentUser.uid).update({
             friends: firebase.firestore.FieldValue.arrayUnion(friendId)
         });
@@ -245,11 +246,11 @@ async function loadFriends() {
         friendEl.innerHTML = `
             <div style="position:relative;">
                 <img src="${avatar}" class="avatar-small">
-                <div class="status-indicator ${friend.status || 'offline'}" style="position:absolute;bottom:0;right:0;"></div>
+                <div class="user-status-indicator ${friend.status || 'offline'}"></div>
             </div>
             <div class="user-info-small">
                 <div class="username">${friend.username}</div>
-                <div class="status">${friend.customStatus || ''}</div>
+                <div class="custom-status">${friend.customStatus || ''}</div>
             </div>
         `;
         
@@ -258,41 +259,12 @@ async function loadFriends() {
     }
 }
 
-async function loadDMChats() {
-    if (!currentUser) return;
-    
-    const userDoc = await db.collection('users').doc(currentUser.uid).get();
-    const friends = userDoc.data().friends || [];
-    
-    const dmList = document.getElementById('dm-chats-list');
-    dmList.innerHTML = '';
-    
-    for (const friendId of friends) {
-        const friendDoc = await db.collection('users').doc(friendId).get();
-        if (!friendDoc.exists) continue;
-        
-        const friend = friendDoc.data();
-        const dmEl = document.createElement('div');
-        dmEl.className = 'dm-item';
-        
-        const avatar = friend.photoURL || `https://ui-avatars.com/api/?name=${friend.username}&background=5865f2&color=fff`;
-        
-        dmEl.innerHTML = `
-            <img src="${avatar}" class="avatar-small">
-            <div class="username">${friend.username}</div>
-        `;
-        
-        dmEl.addEventListener('click', () => openDM(friendId, friend));
-        dmList.appendChild(dmEl);
-    }
-}
-
 async function openDM(friendId, friendData) {
     currentChannelId = [currentUser.uid, friendId].sort().join('_');
     currentChannelType = 'dm';
     currentChatPartner = { id: friendId, ...friendData };
     
-    document.querySelectorAll('.dm-item, .friend-item').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.friend-item').forEach(el => el.classList.remove('active'));
     event.currentTarget.classList.add('active');
     
     document.getElementById('chat-name').textContent = friendData.username;
@@ -320,6 +292,11 @@ async function loadMessages() {
     messagesListener = messagesRef.onSnapshot((snapshot) => {
         const container = document.getElementById('messages-container');
         container.innerHTML = '';
+        
+        if (snapshot.empty) {
+            container.innerHTML = '<div class="welcome-message"><h2>Нет сообщений</h2><p>Начните общение!</p></div>';
+            return;
+        }
         
         snapshot.forEach(doc => {
             const msg = doc.data();
@@ -359,7 +336,6 @@ async function sendMessage() {
         if (currentChannelType === 'dm') {
             messagesRef = db.collection('dms').doc(currentChannelId).collection('messages');
             
-            // Создаём документ DM, если его нет
             const dmDoc = await db.collection('dms').doc(currentChannelId).get();
             if (!dmDoc.exists) {
                 await db.collection('dms').doc(currentChannelId).set({
@@ -388,7 +364,27 @@ async function sendMessage() {
     }
 }
 
-// Экспортируем
+function handleTyping() {
+    if (!currentChannelId) return;
+    
+    const typingRef = currentChannelType === 'dm' 
+        ? db.collection('typing').doc(currentChannelId)
+        : db.collection('typing').doc(`${currentServerId}_${currentChannelId}`);
+    
+    typingRef.set({
+        [currentUser.uid]: {
+            username: currentUserData.username,
+            timestamp: firebase.firestore.FieldValue.serverTimestamp()
+        }
+    });
+    
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => {
+        typingRef.update({
+            [currentUser.uid]: firebase.firestore.FieldValue.delete()
+        });
+    }, 3000);
+}
+
 window.loadFriends = loadFriends;
-window.loadDMChats = loadDMChats;
 window.loadServers = loadServers;

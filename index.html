@@ -11,21 +11,38 @@
     <!-- Экран входа -->
     <div id="login-screen" class="screen active">
         <div class="login-box">
-            <h1>🚀 Innovative Chat</h1>
-            <p>Общайся, играй, создавай</p>
+            <div class="login-header">
+                <h1>🚀 Innovative Chat</h1>
+                <p>Добро пожаловать обратно!</p>
+            </div>
             
             <form id="login-form" onsubmit="return false;">
-                <input type="email" id="login-email" placeholder="Email" class="auth-input">
-                <input type="password" id="login-password" placeholder="Пароль" class="auth-input">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="login-email" placeholder="Введите email" class="auth-input">
+                </div>
+                <div class="input-group">
+                    <label>Пароль</label>
+                    <input type="password" id="login-password" placeholder="Введите пароль" class="auth-input">
+                </div>
                 <button type="button" id="login-btn" class="primary-btn">Войти</button>
-                <p class="toggle-text">Нет аккаунта? <a href="#" id="show-register">Зарегистрироваться</a></p>
+                <p class="toggle-text">Нужен аккаунт? <a href="#" id="show-register">Зарегистрироваться</a></p>
             </form>
 
             <form id="register-form" style="display: none;" onsubmit="return false;">
-                <input type="email" id="reg-email" placeholder="Email" class="auth-input">
-                <input type="text" id="reg-username" placeholder="Никнейм" class="auth-input">
-                <input type="password" id="reg-password" placeholder="Пароль (мин. 6 символов)" class="auth-input">
-                <button type="button" id="register-btn" class="primary-btn">Зарегистрироваться</button>
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" id="reg-email" placeholder="Введите email" class="auth-input">
+                </div>
+                <div class="input-group">
+                    <label>Имя пользователя</label>
+                    <input type="text" id="reg-username" placeholder="Введите никнейм" class="auth-input">
+                </div>
+                <div class="input-group">
+                    <label>Пароль</label>
+                    <input type="password" id="reg-password" placeholder="Минимум 6 символов" class="auth-input">
+                </div>
+                <button type="button" id="register-btn" class="primary-btn">Продолжить</button>
                 <p class="toggle-text">Уже есть аккаунт? <a href="#" id="show-login">Войти</a></p>
             </form>
 
@@ -33,7 +50,7 @@
 
             <button id="google-login-btn" class="google-btn">
                 <i class="fab fa-google"></i>
-                Войти через Google
+                Продолжить с Google
             </button>
         </div>
     </div>
@@ -42,7 +59,7 @@
     <div id="main-screen" class="screen">
         <!-- Панель серверов -->
         <div class="servers-panel">
-            <div class="server-icon home" id="home-btn" title="Личные сообщения">
+            <div class="server-icon home active" id="home-btn" title="Личные сообщения">
                 <i class="fas fa-home"></i>
             </div>
             <div class="server-divider"></div>
@@ -52,26 +69,30 @@
             </div>
         </div>
 
-        <!-- Боковая панель (каналы/друзья) -->
+        <!-- Боковая панель -->
         <div class="sidebar">
             <div class="sidebar-header">
                 <h2 id="sidebar-title">Личные сообщения</h2>
+                <button id="server-settings-btn" class="icon-btn hidden" title="Настройки сервера">
+                    <i class="fas fa-cog"></i>
+                </button>
             </div>
 
             <!-- Вкладка: Личные сообщения -->
             <div id="dm-tab" class="tab-content active">
-                <div class="dm-section">
-                    <div class="section-header">
-                        <span>ДРУЗЬЯ</span>
-                        <button id="add-friend-btn" class="icon-btn"><i class="fas fa-user-plus"></i></button>
-                    </div>
-                    <div id="friends-list"></div>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-input" placeholder="Поиск">
                 </div>
+                
                 <div class="dm-section">
                     <div class="section-header">
                         <span>ЛИЧНЫЕ СООБЩЕНИЯ</span>
+                        <button id="add-friend-btn" class="icon-btn" title="Добавить друга">
+                            <i class="fas fa-user-plus"></i>
+                        </button>
                     </div>
-                    <div id="dm-chats-list"></div>
+                    <div id="friends-list"></div>
                 </div>
             </div>
 
@@ -80,27 +101,38 @@
                 <div class="channel-section">
                     <div class="section-header">
                         <span>ТЕКСТОВЫЕ КАНАЛЫ</span>
-                        <button class="icon-btn add-channel" data-type="text"><i class="fas fa-plus"></i></button>
+                        <button class="icon-btn add-channel" data-type="text" title="Создать канал">
+                            <i class="fas fa-plus"></i>
+                        </button>
                     </div>
                     <div id="text-channels-list"></div>
                 </div>
                 <div class="channel-section">
                     <div class="section-header">
                         <span>ГОЛОСОВЫЕ КАНАЛЫ</span>
-                        <button class="icon-btn add-channel" data-type="voice"><i class="fas fa-plus"></i></button>
+                        <button class="icon-btn add-channel" data-type="voice" title="Создать канал">
+                            <i class="fas fa-plus"></i>
+                        </button>
                     </div>
                     <div id="voice-channels-list"></div>
                 </div>
             </div>
 
-            <!-- Профиль пользователя внизу -->
+            <!-- Профиль пользователя -->
             <div class="user-profile-bar">
-                <img id="user-avatar-small" src="" class="avatar-small">
-                <div class="user-info-small">
-                    <div id="user-username-small" class="username">Пользователь</div>
-                    <div id="user-status-text" class="status">В сети</div>
+                <div class="user-info-wrapper">
+                    <img id="user-avatar-small" src="" class="avatar-small">
+                    <div class="user-status-indicator online"></div>
+                    <div class="user-info-small">
+                        <div id="user-username-small" class="username">Пользователь</div>
+                        <div id="user-custom-status" class="custom-status"></div>
+                    </div>
                 </div>
-                <button id="settings-btn" class="icon-btn"><i class="fas fa-cog"></i></button>
+                <div class="profile-actions">
+                    <button id="settings-btn" class="icon-btn" title="Настройки пользователя">
+                        <i class="fas fa-cog"></i>
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -111,31 +143,53 @@
                 <div class="chat-title">
                     <i class="fas fa-hashtag" id="chat-icon"></i>
                     <h3 id="chat-name">Выберите канал</h3>
+                    <span id="chat-topic" class="chat-topic"></span>
                 </div>
                 <div class="chat-actions">
-                    <button class="icon-btn" title="Участники"><i class="fas fa-users"></i></button>
-                    <button class="icon-btn" title="Поиск"><i class="fas fa-search"></i></button>
+                    <button class="icon-btn" id="toggle-members-btn" title="Участники">
+                        <i class="fas fa-users"></i>
+                    </button>
+                    <button class="icon-btn" title="Поиск">
+                        <i class="fas fa-search"></i>
+                    </button>
+                    <button class="icon-btn" title="Закрепленные">
+                        <i class="fas fa-thumbtack"></i>
+                    </button>
                 </div>
             </div>
 
             <!-- Область сообщений -->
-            <div id="messages-container"></div>
+            <div id="messages-container">
+                <div class="welcome-message">
+                    <h2>Добро пожаловать!</h2>
+                    <p>Выберите канал или друга для начала общения</p>
+                </div>
+            </div>
+
+            <!-- Индикатор "печатает" -->
+            <div id="typing-indicator" class="typing-indicator hidden">
+                <span id="typing-text"></span>
+            </div>
 
             <!-- Ввод сообщения -->
             <div class="message-input-area">
                 <div class="message-input-wrapper">
-                    <button class="attach-btn"><i class="fas fa-plus-circle"></i></button>
+                    <button class="attach-btn" title="Прикрепить файл">
+                        <i class="fas fa-plus-circle"></i>
+                    </button>
                     <input type="text" id="message-input" placeholder="Написать сообщение...">
                     <div class="input-actions">
-                        <button class="icon-btn"><i class="fas fa-gift"></i></button>
-                        <button class="icon-btn"><i class="fas fa-smile"></i></button>
+                        <button class="icon-btn" title="GIF">GIF</button>
+                        <button class="icon-btn" title="Стикеры">
+                            <i class="fas fa-smile"></i>
+                        </button>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Панель участников (справа) -->
-        <div class="members-panel">
+        <!-- Панель участников -->
+        <div class="members-panel" id="members-panel">
             <div class="members-section">
                 <div class="section-header">
                     <span>В СЕТИ — <span id="online-count">0</span></span>
@@ -151,48 +205,62 @@
         </div>
     </div>
 
-    <!-- Модальное окно: Настройки -->
+    <!-- Модальное окно: Настройки пользователя -->
     <div id="settings-modal" class="modal hidden">
         <div class="modal-content settings-modal">
             <div class="settings-sidebar">
                 <h2>НАСТРОЙКИ ПОЛЬЗОВАТЕЛЯ</h2>
                 <div class="settings-nav">
-                    <button class="settings-nav-btn active" data-section="account">Мой аккаунт</button>
-                    <button class="settings-nav-btn" data-section="profile">Профиль</button>
-                    <button class="settings-nav-btn" data-section="appearance">Внешний вид</button>
-                    <button class="settings-nav-btn" data-section="notifications">Уведомления</button>
-                    <button class="settings-nav-btn" data-section="voice">Голос и видео</button>
-                    <button class="settings-nav-btn" data-section="language">Язык</button>
+                    <button class="settings-nav-btn active" data-section="account">
+                        <i class="fas fa-user"></i> Мой аккаунт
+                    </button>
+                    <button class="settings-nav-btn" data-section="profile">
+                        <i class="fas fa-id-card"></i> Профиль
+                    </button>
+                    <button class="settings-nav-btn" data-section="appearance">
+                        <i class="fas fa-palette"></i> Внешний вид
+                    </button>
+                    <button class="settings-nav-btn" data-section="notifications">
+                        <i class="fas fa-bell"></i> Уведомления
+                    </button>
+                    <button class="settings-nav-btn" data-section="voice">
+                        <i class="fas fa-microphone"></i> Голос и видео
+                    </button>
+                    <button class="settings-nav-btn" data-section="language">
+                        <i class="fas fa-globe"></i> Язык
+                    </button>
                 </div>
                 <button id="logout-settings-btn" class="logout-btn">Выйти из аккаунта</button>
             </div>
             <div class="settings-content">
-                <button class="close-modal" id="close-settings"><i class="fas fa-times"></i></button>
+                <button class="close-modal" id="close-settings">
+                    <i class="fas fa-times"></i>
+                </button>
                 
-                <!-- Секция: Аккаунт -->
+                <!-- Аккаунт -->
                 <div id="account-section" class="settings-section active">
                     <h3>Мой аккаунт</h3>
                     <div class="setting-item">
-                        <label>Email</label>
+                        <label>EMAIL</label>
                         <input type="email" id="settings-email" class="settings-input" disabled>
                     </div>
                     <div class="setting-item">
-                        <label>Имя пользователя</label>
+                        <label>ИМЯ ПОЛЬЗОВАТЕЛЯ</label>
                         <input type="text" id="settings-username" class="settings-input">
                         <button id="save-username-btn" class="save-btn">Сохранить</button>
                     </div>
                     <div class="setting-item">
-                        <label>Сменить пароль</label>
+                        <label>СМЕНИТЬ ПАРОЛЬ</label>
                         <input type="password" id="settings-new-password" class="settings-input" placeholder="Новый пароль">
                         <button id="change-password-btn" class="save-btn">Сменить пароль</button>
                     </div>
                 </div>
 
-                <!-- Секция: Профиль -->
+                <!-- Профиль -->
                 <div id="profile-section" class="settings-section">
                     <h3>Профиль</h3>
                     <div class="setting-item">
-                        <label>Аватар</label>
+                        <label>АВАТАР</label>
                         <div class="avatar-upload">
                             <img id="settings-avatar-preview" src="" class="avatar-preview">
                             <input type="text" id="settings-avatar-url" class="settings-input" placeholder="URL аватара">
@@ -200,7 +268,7 @@
                         </div>
                     </div>
                     <div class="setting-item">
-                        <label>Статус</label>
+                        <label>СТАТУС</label>
                         <select id="settings-status" class="settings-input">
                             <option value="online">🟢 В сети</option>
                             <option value="idle">🌙 Неактивен</option>
@@ -209,34 +277,34 @@
                         </select>
                     </div>
                     <div class="setting-item">
-                        <label>О себе</label>
+                        <label>О СЕБЕ</label>
                         <textarea id="settings-bio" class="settings-input" placeholder="Расскажите о себе..." rows="4"></textarea>
                         <button id="save-bio-btn" class="save-btn">Сохранить</button>
                     </div>
                     <div class="setting-item">
-                        <label>Кастомный статус</label>
+                        <label>КАСТОМНЫЙ СТАТУС</label>
                         <input type="text" id="settings-custom-status" class="settings-input" placeholder="Что вы делаете?">
                         <button id="save-custom-status-btn" class="save-btn">Сохранить</button>
                     </div>
                 </div>
 
-                <!-- Секция: Внешний вид -->
+                <!-- Внешний вид -->
                 <div id="appearance-section" class="settings-section">
                     <h3>Внешний вид</h3>
                     <div class="setting-item">
-                        <label>Тема</label>
+                        <label>ТЕМА</label>
                         <select id="settings-theme" class="settings-input">
                             <option value="dark">Тёмная</option>
                             <option value="light">Светлая</option>
                         </select>
                     </div>
                     <div class="setting-item">
-                        <label>Размер шрифта</label>
+                        <label>РАЗМЕР ШРИФТА</label>
                         <input type="range" id="settings-font-size" min="12" max="20" value="14" class="settings-input">
                         <span id="font-size-value">14px</span>
                     </div>
                     <div class="setting-item">
-                        <label>Компактный режим сообщений</label>
+                        <label>КОМПАКТНЫЙ РЕЖИМ</label>
                         <label class="switch">
                             <input type="checkbox" id="settings-compact-mode">
                             <span class="slider"></span>
@@ -244,54 +312,46 @@
                     </div>
                 </div>
 
-                <!-- Секция: Уведомления -->
+                <!-- Уведомления -->
                 <div id="notifications-section" class="settings-section">
                     <h3>Уведомления</h3>
                     <div class="setting-item">
-                        <label>Звук уведомлений</label>
+                        <label>ЗВУК УВЕДОМЛЕНИЙ</label>
                         <label class="switch">
                             <input type="checkbox" id="settings-notification-sound" checked>
                             <span class="slider"></span>
                         </label>
                     </div>
                     <div class="setting-item">
-                        <label>Уведомления на рабочем столе</label>
+                        <label>УВЕДОМЛЕНИЯ НА РАБОЧЕМ СТОЛЕ</label>
                         <label class="switch">
                             <input type="checkbox" id="settings-desktop-notifications">
                             <span class="slider"></span>
                         </label>
                     </div>
-                    <div class="setting-item">
-                        <label>Звук сообщений в канале</label>
-                        <select id="settings-channel-sound" class="settings-input">
-                            <option value="all">Все сообщения</option>
-                            <option value="mentions">Только упоминания</option>
-                            <option value="none">Отключить</option>
-                        </select>
-                    </div>
                 </div>
 
-                <!-- Секция: Голос и видео -->
+                <!-- Голос и видео -->
                 <div id="voice-section" class="settings-section">
                     <h3>Голос и видео</h3>
                     <div class="setting-item">
-                        <label>Устройство ввода</label>
+                        <label>УСТРОЙСТВО ВВОДА</label>
                         <select id="settings-input-device" class="settings-input"></select>
                     </div>
                     <div class="setting-item">
-                        <label>Устройство вывода</label>
+                        <label>УСТРОЙСТВО ВЫВОДА</label>
                         <select id="settings-output-device" class="settings-input"></select>
                     </div>
                     <div class="setting-item">
-                        <label>Громкость ввода</label>
+                        <label>ГРОМКОСТЬ ВВОДА</label>
                         <input type="range" id="settings-input-volume" min="0" max="100" value="100" class="settings-input">
                     </div>
                     <div class="setting-item">
-                        <label>Громкость вывода</label>
+                        <label>ГРОМКОСТЬ ВЫВОДА</label>
                         <input type="range" id="settings-output-volume" min="0" max="100" value="100" class="settings-input">
                     </div>
                     <div class="setting-item">
-                        <label>Шумоподавление</label>
+                        <label>ШУМОПОДАВЛЕНИЕ</label>
                         <label class="switch">
                             <input type="checkbox" id="settings-noise-suppression" checked>
                             <span class="slider"></span>
@@ -299,16 +359,14 @@
                     </div>
                 </div>
 
-                <!-- Секция: Язык -->
+                <!-- Язык -->
                 <div id="language-section" class="settings-section">
                     <h3>Язык</h3>
                     <div class="setting-item">
-                        <label>Язык интерфейса</label>
+                        <label>ЯЗЫК ИНТЕРФЕЙСА</label>
                         <select id="settings-language" class="settings-input">
                             <option value="ru">Русский</option>
                             <option value="en">English</option>
-                            <option value="de">Deutsch</option>
-                            <option value="fr">Français</option>
                         </select>
                     </div>
                 </div>
@@ -319,9 +377,12 @@
     <!-- Модальное окно: Добавить друга -->
     <div id="add-friend-modal" class="modal hidden">
         <div class="modal-content small-modal">
-            <button class="close-modal" id="close-add-friend"><i class="fas fa-times"></i></button>
+            <button class="close-modal" id="close-add-friend">
+                <i class="fas fa-times"></i>
+            </button>
             <h3>Добавить друга</h3>
-            <input type="text" id="add-friend-username" class="settings-input" placeholder="Введите никнейм друга">
+            <p class="modal-description">Вы можете добавить друга по его никнейму</p>
+            <input type="text" id="add-friend-username" class="settings-input" placeholder="Введите никнейм">
             <button id="confirm-add-friend" class="primary-btn">Отправить запрос</button>
         </div>
     </div>
@@ -329,11 +390,72 @@
     <!-- Модальное окно: Создать сервер -->
     <div id="create-server-modal" class="modal hidden">
         <div class="modal-content small-modal">
-            <button class="close-modal" id="close-create-server"><i class="fas fa-times"></i></button>
+            <button class="close-modal" id="close-create-server">
+                <i class="fas fa-times"></i>
+            </button>
             <h3>Создать сервер</h3>
-            <input type="text" id="server-name-input" class="settings-input" placeholder="Название сервера">
-            <input type="text" id="server-icon-input" class="settings-input" placeholder="URL иконки (необязательно)">
+            <p class="modal-description">Ваш сервер — это место, где вы общаетесь с друзьями</p>
+            <div class="input-group">
+                <label>НАЗВАНИЕ СЕРВЕРА</label>
+                <input type="text" id="server-name-input" class="settings-input" placeholder="Название">
+            </div>
+            <div class="input-group">
+                <label>ИКОНКА (URL, необязательно)</label>
+                <input type="text" id="server-icon-input" class="settings-input" placeholder="https://...">
+            </div>
             <button id="confirm-create-server" class="primary-btn">Создать</button>
+        </div>
+    </div>
+
+    <!-- Модальное окно: Настройки сервера -->
+    <div id="server-settings-modal" class="modal hidden">
+        <div class="modal-content settings-modal">
+            <div class="settings-sidebar">
+                <h2>НАСТРОЙКИ СЕРВЕРА</h2>
+                <div class="settings-nav">
+                    <button class="settings-nav-btn active" data-server-section="overview">
+                        <i class="fas fa-info-circle"></i> Обзор
+                    </button>
+                    <button class="settings-nav-btn" data-server-section="channels">
+                        <i class="fas fa-hashtag"></i> Каналы
+                    </button>
+                    <button class="settings-nav-btn" data-server-section="members">
+                        <i class="fas fa-users"></i> Участники
+                    </button>
+                </div>
+            </div>
+            <div class="settings-content">
+                <button class="close-modal" id="close-server-settings">
+                    <i class="fas fa-times"></i>
+                </button>
+                
+                <div id="server-overview-section" class="settings-section active">
+                    <h3>Обзор сервера</h3>
+                    <div class="setting-item">
+                        <label>НАЗВАНИЕ</label>
+                        <input type="text" id="server-settings-name" class="settings-input">
+                        <button id="save-server-name-btn" class="save-btn">Сохранить</button>
+                    </div>
+                    <div class="setting-item">
+                        <label>ИКОНКА</label>
+                        <input type="text" id="server-settings-icon" class="settings-input" placeholder="URL иконки">
+                        <button id="save-server-icon-btn" class="save-btn">Сохранить</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Контекстное меню -->
+    <div id="context-menu" class="context-menu hidden">
+        <div class="context-menu-item" data-action="edit">
+            <i class="fas fa-edit"></i> Редактировать
+        </div>
+        <div class="context-menu-item" data-action="delete">
+            <i class="fas fa-trash"></i> Удалить
+        </div>
+        <div class="context-menu-item" data-action="reply">
+            <i class="fas fa-reply"></i> Ответить
         </div>
     </div>
 

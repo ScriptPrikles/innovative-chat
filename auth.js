@@ -42,7 +42,6 @@ document.getElementById('register-btn').addEventListener('click', async () => {
             customStatus: '',
             bio: '',
             friends: [],
-            friendRequests: [],
             servers: [],
             createdAt: firebase.firestore.FieldValue.serverTimestamp(),
             settings: {
@@ -51,7 +50,6 @@ document.getElementById('register-btn').addEventListener('click', async () => {
                 compactMode: false,
                 notificationSound: true,
                 desktopNotifications: false,
-                channelSound: 'all',
                 language: 'ru',
                 inputDevice: 'default',
                 outputDevice: 'default',
@@ -102,7 +100,6 @@ document.getElementById('google-login-btn').addEventListener('click', async () =
                 customStatus: '',
                 bio: '',
                 friends: [],
-                friendRequests: [],
                 servers: [],
                 createdAt: firebase.firestore.FieldValue.serverTimestamp(),
                 settings: {
@@ -111,7 +108,6 @@ document.getElementById('google-login-btn').addEventListener('click', async () =
                     compactMode: false,
                     notificationSound: true,
                     desktopNotifications: false,
-                    channelSound: 'all',
                     language: 'ru',
                     inputDevice: 'default',
                     outputDevice: 'default',
@@ -143,33 +139,22 @@ auth.onAuthStateChanged(async (user) => {
     if (user) {
         currentUser = user;
         
-        // Загружаем данные пользователя
         const userDoc = await db.collection('users').doc(user.uid).get();
         currentUserData = userDoc.data();
         
-        // Обновляем статус на онлайн
         await db.collection('users').doc(user.uid).update({
             status: 'online',
             lastSeen: firebase.firestore.FieldValue.serverTimestamp()
         });
         
-        // Показываем главный экран
         document.getElementById('login-screen').classList.remove('active');
         document.getElementById('main-screen').classList.add('active');
         
-        // Обновляем UI профиля
         updateProfileUI();
         
-        // Загружаем данные
         if (window.loadFriends) window.loadFriends();
-        if (window.loadDMChats) window.loadDMChats();
         if (window.loadServers) window.loadServers();
         if (window.loadSettings) window.loadSettings();
-        
-        // Слушаем входящие звонки
-        if (window.startListeningForCalls) {
-            window.startListeningForCalls();
-        }
         
     } else {
         currentUser = null;
@@ -187,20 +172,9 @@ function updateProfileUI() {
     
     document.getElementById('user-avatar-small').src = avatar;
     document.getElementById('user-username-small').textContent = currentUserData.username;
-    
-    const statusTexts = {
-        online: 'В сети',
-        idle: 'Неактивен',
-        dnd: 'Не беспокоить',
-        invisible: 'Невидимка',
-        offline: 'Не в сети'
-    };
-    
-    document.getElementById('user-status-text').textContent = 
-        currentUserData.customStatus || statusTexts[currentUserData.status] || 'В сети';
+    document.getElementById('user-custom-status').textContent = currentUserData.customStatus || '';
 }
 
-// Экспортируем для других модулей
 window.getCurrentUser = () => currentUser;
 window.getCurrentUserData = () => currentUserData;
 window.updateProfileUI = updateProfileUI;
