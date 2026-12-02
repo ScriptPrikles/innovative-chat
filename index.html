@@ -78,7 +78,6 @@
                 </button>
             </div>
 
-            <!-- Вкладка: Личные сообщения -->
             <div id="dm-tab" class="tab-content active">
                 <div class="search-box">
                     <i class="fas fa-search"></i>
@@ -96,7 +95,6 @@
                 </div>
             </div>
 
-            <!-- Вкладка: Сервер -->
             <div id="server-tab" class="tab-content">
                 <div class="channel-section">
                     <div class="section-header">
@@ -118,7 +116,6 @@
                 </div>
             </div>
 
-            <!-- Профиль пользователя -->
             <div class="user-profile-bar">
                 <div class="user-info-wrapper">
                     <img id="user-avatar-small" src="" class="avatar-small">
@@ -138,7 +135,6 @@
 
         <!-- Основная область -->
         <div class="main-content">
-            <!-- Шапка чата -->
             <div class="chat-header">
                 <div class="chat-title">
                     <i class="fas fa-hashtag" id="chat-icon"></i>
@@ -146,6 +142,12 @@
                     <span id="chat-topic" class="chat-topic"></span>
                 </div>
                 <div class="chat-actions">
+                    <button class="icon-btn call-btn hidden" id="audio-call-btn" title="Аудиозвонок">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                    <button class="icon-btn call-btn video-btn hidden" id="video-call-btn" title="Видеозвонок">
+                        <i class="fas fa-video"></i>
+                    </button>
                     <button class="icon-btn" id="toggle-members-btn" title="Участники">
                         <i class="fas fa-users"></i>
                     </button>
@@ -158,7 +160,6 @@
                 </div>
             </div>
 
-            <!-- Область сообщений -->
             <div id="messages-container">
                 <div class="welcome-message">
                     <h2>Добро пожаловать!</h2>
@@ -166,12 +167,10 @@
                 </div>
             </div>
 
-            <!-- Индикатор "печатает" -->
             <div id="typing-indicator" class="typing-indicator hidden">
                 <span id="typing-text"></span>
             </div>
 
-            <!-- Ввод сообщения -->
             <div class="message-input-area">
                 <div class="message-input-wrapper">
                     <button class="attach-btn" title="Прикрепить файл">
@@ -201,6 +200,65 @@
                     <span>НЕ В СЕТИ — <span id="offline-count">0</span></span>
                 </div>
                 <div id="offline-members"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== ПАНЕЛЬ АКТИВНОГО ЗВОНКА (АУДИО/ВИДЕО) ===== -->
+    <div id="active-call-panel" class="active-call-panel hidden">
+        <div class="call-header">
+            <img id="call-partner-avatar" src="" class="avatar-small">
+            <div>
+                <div id="call-partner-name" class="username">Собеседник</div>
+                <div id="call-status-text" class="call-status">Вызов...</div>
+                <div id="call-timer" class="call-timer">00:00</div>
+            </div>
+        </div>
+        
+        <!-- Видео-область (показывается только в видеозвонке) -->
+        <div id="video-area" class="video-area hidden">
+            <video id="remote-video" autoplay playsinline class="remote-video"></video>
+            <video id="local-video" autoplay playsinline muted class="local-video"></video>
+            <div id="screen-share-indicator" class="screen-share-indicator hidden">
+                <i class="fas fa-desktop"></i> Демонстрация экрана
+            </div>
+        </div>
+        
+        <div class="call-controls">
+            <button id="mute-call-btn" class="call-control-btn" title="Микрофон">
+                <i class="fas fa-microphone"></i>
+            </button>
+            <button id="video-toggle-btn" class="call-control-btn hidden" title="Камера">
+                <i class="fas fa-video"></i>
+            </button>
+            <button id="screen-share-btn" class="call-control-btn hidden" title="Демонстрация экрана">
+                <i class="fas fa-desktop"></i>
+            </button>
+            <button id="switch-camera-btn" class="call-control-btn hidden" title="Переключить камеру">
+                <i class="fas fa-sync-alt"></i>
+            </button>
+            <button id="end-call-btn" class="call-control-btn end-call" title="Завершить">
+                <i class="fas fa-phone-slash"></i>
+            </button>
+        </div>
+        <audio id="remote-audio" autoplay></audio>
+    </div>
+
+    <!-- ===== ПАНЕЛЬ ВХОДЯЩЕГО ЗВОНКА ===== -->
+    <div id="incoming-call-panel" class="incoming-call-panel hidden">
+        <div class="incoming-content">
+            <img id="incoming-avatar" src="" class="avatar-medium">
+            <div>
+                <div id="incoming-name" class="username">Неизвестный</div>
+                <div id="incoming-call-type" class="custom-status">Входящий звонок...</div>
+            </div>
+            <div class="incoming-actions">
+                <button id="accept-call-btn" class="call-control-btn accept" title="Принять">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button id="reject-call-btn" class="call-control-btn end-call" title="Отклонить">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
             </div>
         </div>
     </div>
@@ -237,7 +295,6 @@
                     <i class="fas fa-times"></i>
                 </button>
                 
-                <!-- Аккаунт -->
                 <div id="account-section" class="settings-section active">
                     <h3>Мой аккаунт</h3>
                     <div class="setting-item">
@@ -256,7 +313,6 @@
                     </div>
                 </div>
 
-                <!-- Профиль -->
                 <div id="profile-section" class="settings-section">
                     <h3>Профиль</h3>
                     <div class="setting-item">
@@ -288,7 +344,6 @@
                     </div>
                 </div>
 
-                <!-- Внешний вид -->
                 <div id="appearance-section" class="settings-section">
                     <h3>Внешний вид</h3>
                     <div class="setting-item">
@@ -312,7 +367,6 @@
                     </div>
                 </div>
 
-                <!-- Уведомления -->
                 <div id="notifications-section" class="settings-section">
                     <h3>Уведомления</h3>
                     <div class="setting-item">
@@ -331,7 +385,6 @@
                     </div>
                 </div>
 
-                <!-- Голос и видео -->
                 <div id="voice-section" class="settings-section">
                     <h3>Голос и видео</h3>
                     <div class="setting-item">
@@ -341,6 +394,10 @@
                     <div class="setting-item">
                         <label>УСТРОЙСТВО ВЫВОДА</label>
                         <select id="settings-output-device" class="settings-input"></select>
+                    </div>
+                    <div class="setting-item">
+                        <label>КАМЕРА</label>
+                        <select id="settings-camera-device" class="settings-input"></select>
                     </div>
                     <div class="setting-item">
                         <label>ГРОМКОСТЬ ВВОДА</label>
@@ -359,7 +416,6 @@
                     </div>
                 </div>
 
-                <!-- Язык -->
                 <div id="language-section" class="settings-section">
                     <h3>Язык</h3>
                     <div class="setting-item">
@@ -404,45 +460,6 @@
                 <input type="text" id="server-icon-input" class="settings-input" placeholder="https://...">
             </div>
             <button id="confirm-create-server" class="primary-btn">Создать</button>
-        </div>
-    </div>
-
-    <!-- Модальное окно: Настройки сервера -->
-    <div id="server-settings-modal" class="modal hidden">
-        <div class="modal-content settings-modal">
-            <div class="settings-sidebar">
-                <h2>НАСТРОЙКИ СЕРВЕРА</h2>
-                <div class="settings-nav">
-                    <button class="settings-nav-btn active" data-server-section="overview">
-                        <i class="fas fa-info-circle"></i> Обзор
-                    </button>
-                    <button class="settings-nav-btn" data-server-section="channels">
-                        <i class="fas fa-hashtag"></i> Каналы
-                    </button>
-                    <button class="settings-nav-btn" data-server-section="members">
-                        <i class="fas fa-users"></i> Участники
-                    </button>
-                </div>
-            </div>
-            <div class="settings-content">
-                <button class="close-modal" id="close-server-settings">
-                    <i class="fas fa-times"></i>
-                </button>
-                
-                <div id="server-overview-section" class="settings-section active">
-                    <h3>Обзор сервера</h3>
-                    <div class="setting-item">
-                        <label>НАЗВАНИЕ</label>
-                        <input type="text" id="server-settings-name" class="settings-input">
-                        <button id="save-server-name-btn" class="save-btn">Сохранить</button>
-                    </div>
-                    <div class="setting-item">
-                        <label>ИКОНКА</label>
-                        <input type="text" id="server-settings-icon" class="settings-input" placeholder="URL иконки">
-                        <button id="save-server-icon-btn" class="save-btn">Сохранить</button>
-                    </div>
-                </div>
-            </div>
         </div>
     </div>
 

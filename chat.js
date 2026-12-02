@@ -1,3 +1,4 @@
+// ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ =====
 let currentChannelId = null;
 let currentChannelType = null;
 let currentServerId = null;
@@ -6,12 +7,15 @@ let messagesListener = null;
 let channelsListener = null;
 let typingTimeout = null;
 
-// Кнопки
+// ===== ОБРАБОТЧИКИ КНОПОК UI =====
 document.getElementById('home-btn').addEventListener('click', () => showHome());
+
 document.getElementById('add-server-btn').addEventListener('click', () => {
     document.getElementById('create-server-modal').classList.remove('hidden');
 });
+
 document.getElementById('confirm-create-server').addEventListener('click', createServer);
+
 document.getElementById('close-create-server').addEventListener('click', () => {
     document.getElementById('create-server-modal').classList.add('hidden');
 });
@@ -19,9 +23,11 @@ document.getElementById('close-create-server').addEventListener('click', () => {
 document.getElementById('add-friend-btn').addEventListener('click', () => {
     document.getElementById('add-friend-modal').classList.remove('hidden');
 });
+
 document.getElementById('close-add-friend').addEventListener('click', () => {
     document.getElementById('add-friend-modal').classList.add('hidden');
 });
+
 document.getElementById('confirm-add-friend').addEventListener('click', addFriend);
 
 document.getElementById('message-input').addEventListener('keypress', (e) => {
@@ -31,6 +37,19 @@ document.getElementById('message-input').addEventListener('keypress', (e) => {
 
 document.getElementById('toggle-members-btn').addEventListener('click', () => {
     document.getElementById('members-panel').classList.toggle('hidden');
+});
+
+// Кнопки звонков в шапке чата
+document.getElementById('audio-call-btn').addEventListener('click', () => {
+    if (currentChatPartner && window.startCall) {
+        window.startCall(currentChatPartner.id, currentChatPartner, 'audio');
+    }
+});
+
+document.getElementById('video-call-btn').addEventListener('click', () => {
+    if (currentChatPartner && window.startCall) {
+        window.startCall(currentChatPartner.id, currentChatPartner, 'video');
+    }
 });
 
 // ===== СЕРВЕРЫ =====
@@ -97,7 +116,7 @@ async function loadServers() {
             serverEl.innerHTML = server.name.charAt(0).toUpperCase();
         }
         
-        serverEl.addEventListener('click', () => selectServer(serverId, server));
+        serverEl.addEventListener('click', (e) => selectServer(serverId, server));
         serversList.appendChild(serverEl);
     }
 }
@@ -134,11 +153,13 @@ async function loadChannels(serverId) {
                 
                 if (channel.type === 'text') {
                     channelEl.innerHTML = `<i class="fas fa-hashtag"></i><span>${channel.name}</span>`;
-                    channelEl.addEventListener('click', () => selectChannel(doc.id, channel, 'text'));
+                    channelEl.addEventListener('click', (e) => selectChannel(doc.id, channel, 'text'));
                     textList.appendChild(channelEl);
                 } else {
                     channelEl.innerHTML = `<i class="fas fa-volume-up"></i><span>${channel.name}</span>`;
-                    channelEl.addEventListener('click', () => joinVoiceChannel(doc.id, channel));
+                    channelEl.addEventListener('click', (e) => {
+                        if (window.joinVoiceChannel) window.joinVoiceChannel(doc.id, channel);
+                    });
                     voiceList.appendChild(channelEl);
                 }
             });
@@ -155,6 +176,10 @@ async function selectChannel(channelId, channelData, type) {
     document.getElementById('chat-name').textContent = channelData.name;
     document.getElementById('chat-icon').className = type === 'text' ? 'fas fa-hashtag' : 'fas fa-volume-up';
     
+    // Скрываем кнопки звонков в каналах сервера
+    document.getElementById('audio-call-btn').classList.add('hidden');
+    document.getElementById('video-call-btn').classList.add('hidden');
+    
     loadMessages();
 }
 
@@ -162,6 +187,7 @@ async function selectChannel(channelId, channelData, type) {
 function showHome() {
     currentServerId = null;
     currentChannelId = null;
+    currentChatPartner = null;
     
     document.querySelectorAll('.server-icon').forEach(el => el.classList.remove('active'));
     document.getElementById('home-btn').classList.add('active');
@@ -172,6 +198,10 @@ function showHome() {
     document.getElementById('sidebar-title').textContent = 'Личные сообщения';
     document.getElementById('server-settings-btn').classList.add('hidden');
     document.getElementById('chat-name').textContent = 'Выберите друга';
+    
+    // Скрываем кнопки звонков
+    document.getElementById('audio-call-btn').classList.add('hidden');
+    document.getElementById('video-call-btn').classList.add('hidden');
     
     if (window.loadFriends) window.loadFriends();
 }
@@ -252,9 +282,32 @@ async function loadFriends() {
                 <div class="username">${friend.username}</div>
                 <div class="custom-status">${friend.customStatus || ''}</div>
             </div>
+            <div class="friend-actions">
+                <button class="friend-call-btn" title="Аудиозвонок">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button class="friend-video-btn" title="Видеозвонок">
+                    <i class="fas fa-video"></i>
+                </button>
+            </div>
         `;
         
-        friendEl.addEventListener('click', () => openDM(friendId, friend));
+        friendEl.addEventListener('click', (e) => {
+            if (!e.target.closest('.friend-call-btn') && !e.target.closest('.friend-video-btn')) {
+                openDM(friendId, friend);
+            }
+        });
+        
+        friendEl.querySelector('.friend-call-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (window.startCall) window.startCall(friendId, friend, 'audio');
+        });
+        
+        friendEl.querySelector('.friend-video-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (window.startCall) window.startCall(friendId, friend, 'video');
+        });
+        
         friendsList.appendChild(friendEl);
     }
 }
@@ -269,6 +322,10 @@ async function openDM(friendId, friendData) {
     
     document.getElementById('chat-name').textContent = friendData.username;
     document.getElementById('chat-icon').className = 'fas fa-at';
+    
+    // Показываем кнопки звонков
+    document.getElementById('audio-call-btn').classList.remove('hidden');
+    document.getElementById('video-call-btn').classList.remove('hidden');
     
     loadMessages();
 }
@@ -365,7 +422,7 @@ async function sendMessage() {
 }
 
 function handleTyping() {
-    if (!currentChannelId) return;
+    if (!currentChannelId || !currentUser) return;
     
     const typingRef = currentChannelType === 'dm' 
         ? db.collection('typing').doc(currentChannelId)
@@ -382,9 +439,10 @@ function handleTyping() {
     typingTimeout = setTimeout(() => {
         typingRef.update({
             [currentUser.uid]: firebase.firestore.FieldValue.delete()
-        });
+        }).catch(() => {});
     }, 3000);
 }
 
+// ===== ЭКСПОРТ ФУНКЦИЙ =====
 window.loadFriends = loadFriends;
 window.loadServers = loadServers;
