@@ -1,4 +1,3 @@
-// Конфигурация Firebase из твоей консоли
 const firebaseConfig = {
   apiKey: "AIzaSyDkhp1bFdRJ-zSyDFlzrWu4kz0iIJCqH-0",
   authDomain: "innovative-chat-6422f.firebaseapp.com",
@@ -9,11 +8,9 @@ const firebaseConfig = {
   measurementId: "G-Y5HE7LNCB6"
 };
 
-// Инициализация Firebase (используем compat-версию, как в index.html)
+// Инициализация
 firebase.initializeApp(firebaseConfig);
-
-// Инициализация сервисов
 const auth = firebase.auth();
 const db = firebase.firestore();
 
-console.log("✅ Firebase успешно подключен!");
+console.log("✅ Firebase подключен!");

@@ -5,10 +5,8 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
         document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        
         btn.classList.add('active');
         document.getElementById(btn.dataset.tab + '-tab').classList.add('active');
-        
         if (btn.dataset.tab === 'friends') loadFriends();
         else loadChats();
     });
@@ -19,56 +17,41 @@ document.getElementById('add-friend-btn').addEventListener('click', () => {
     const email = document.getElementById('search-friend').value.trim();
     if (!email) return;
     
-    db.collection('users').where('email', '==', email).get()
-        .then((snapshot) => {
-            if (snapshot.empty) {
-                alert('Пользователь не найден');
-                return;
-            }
-            
-            const friend = snapshot.docs[0];
-            const friendId = friend.id;
-            
-            if (friendId === currentUser.uid) {
-                alert('Нельзя добавить себя в друзья');
-                return;
-            }
-            
-            // Добавляем друга
-            db.collection('users').doc(currentUser.uid).update({
-                friends: firebase.firestore.FieldValue.arrayUnion(friendId)
-            });
-            
-            // Создаем чат
-            const chatId = [currentUser.uid, friendId].sort().join('_');
-            db.collection('chats').doc(chatId).set({
-                participants: [currentUser.uid, friendId],
-                createdAt: firebase.firestore.FieldValue.serverTimestamp()
-            });
-            
-            alert('Друг добавлен!');
-            loadFriends();
+    db.collection('users').where('email', '==', email).get().then((snapshot) => {
+        if (snapshot.empty) { alert('Пользователь не найден'); return; }
+        const friend = snapshot.docs[0];
+        if (friend.id === currentUser.uid) { alert('Нельзя добавить себя'); return; }
+        
+        db.collection('users').doc(currentUser.uid).update({
+            friends: firebase.firestore.FieldValue.arrayUnion(friend.id)
         });
+        
+        const chatId = [currentUser.uid, friend.id].sort().join('_');
+        db.collection('chats').doc(chatId).set({
+            participants: [currentUser.uid, friend.id],
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+        
+        alert('Друг добавлен!');
+        document.getElementById('search-friend').value = '';
+        loadFriends();
+    });
 });
 
 // Загрузка друзей
 function loadFriends() {
     db.collection('users').doc(currentUser.uid).onSnapshot((doc) => {
-        const friends = doc.data().friends || [];
-        const friendsList = document.getElementById('friends-list');
-        friendsList.innerHTML = '';
-        
+        const friends = doc.data()?.friends || [];
+        const list = document.getElementById('friends-list');
+        list.innerHTML = '';
         friends.forEach(friendId => {
-            db.collection('users').doc(friendId).get().then((friendDoc) => {
-                const friend = friendDoc.data();
+            db.collection('users').doc(friendId).get().then((fDoc) => {
+                const f = fDoc.data();
                 const div = document.createElement('div');
                 div.className = 'friend-item';
-                div.innerHTML = `
-                    <img src="${friend.photoURL}" style="width:40px;height:40px;border-radius:50%;vertical-align:middle;">
-                    <span style="margin-left:10px;">${friend.displayName}</span>
-                `;
-                div.addEventListener('click', () => openChat(friendId));
-                friendsList.appendChild(div);
+                div.innerHTML = `<img src="${f.photoURL || `https://ui-avatars.com/api/?name=${f.displayName}&background=random`}" style="width:40px;height:40px;border-radius:50%;"> <span>${f.displayName}</span>`;
+                div.addEventListener('click', () => openChat(friendId, f.displayName, f.photoURL));
+                list.appendChild(div);
             });
         });
     });
@@ -76,85 +59,64 @@ function loadFriends() {
 
 // Загрузка чатов
 function loadChats() {
-    db.collection('chats').where('participants', 'array-contains', currentUser.uid)
-        .onSnapshot((snapshot) => {
-            const chatsList = document.getElementById('chats-list');
-            chatsList.innerHTML = '';
-            
-            snapshot.forEach(doc => {
-                const chat = doc.data();
-                const otherUserId = chat.participants.find(id => id !== currentUser.uid);
-                
-                db.collection('users').doc(otherUserId).get().then((userDoc) => {
-                    const user = userDoc.data();
-                    const div = document.createElement('div');
-                    div.className = 'chat-item';
-                    div.innerHTML = `
-                        <img src="${user.photoURL}" style="width:40px;height:40px;border-radius:50%;vertical-align:middle;">
-                        <span style="margin-left:10px;">${user.displayName}</span>
-                    `;
-                    div.addEventListener('click', () => openChat(otherUserId));
-                    chatsList.appendChild(div);
-                });
+    db.collection('chats').where('participants', 'array-contains', currentUser.uid).onSnapshot((snapshot) => {
+        const list = document.getElementById('chats-list');
+        list.innerHTML = '';
+        snapshot.forEach(doc => {
+            const chat = doc.data();
+            const otherId = chat.participants.find(id => id !== currentUser.uid);
+            db.collection('users').doc(otherId).get().then((uDoc) => {
+                const u = uDoc.data();
+                const div = document.createElement('div');
+                div.className = 'chat-item';
+                div.innerHTML = `<img src="${u.photoURL || `https://ui-avatars.com/api/?name=${u.displayName}&background=random`}" style="width:40px;height:40px;border-radius:50%;"> <span>${u.displayName}</span>`;
+                div.addEventListener('click', () => openChat(otherId, u.displayName, u.photoURL));
+                list.appendChild(div);
             });
         });
+    });
 }
 
 // Открытие чата
-function openChat(friendId) {
+function openChat(friendId, friendName, friendPhoto) {
     currentChatId = [currentUser.uid, friendId].sort().join('_');
+    document.getElementById('chat-title').textContent = friendName;
     
-    db.collection('users').doc(friendId).get().then((doc) => {
-        const friend = doc.data();
-        document.getElementById('chat-title').textContent = friend.displayName;
-    });
-    
-    // Загрузка сообщений
-    db.collection('chats').doc(currentChatId).collection('messages')
-        .orderBy('createdAt')
-        .onSnapshot((snapshot) => {
-            const container = document.getElementById('messages-container');
-            container.innerHTML = '';
-            
-            snapshot.forEach(doc => {
-                const msg = doc.data();
-                const isOwn = msg.senderId === currentUser.uid;
-                
-                const div = document.createElement('div');
-                div.className = 'message' + (isOwn ? ' own' : '');
-                div.innerHTML = `
-                    <img src="${msg.senderPhoto}" class="message-avatar">
-                    <div class="message-content">
-                        <div class="message-sender">${msg.senderName}</div>
-                        <div>${msg.text}</div>
-                    </div>
-                `;
-                container.appendChild(div);
-            });
-            
-            container.scrollTop = container.scrollHeight;
+    db.collection('chats').doc(currentChatId).collection('messages').orderBy('createdAt').onSnapshot((snapshot) => {
+        const container = document.getElementById('messages-container');
+        container.innerHTML = '';
+        snapshot.forEach(doc => {
+            const msg = doc.data();
+            const isOwn = msg.senderId === currentUser.uid;
+            const div = document.createElement('div');
+            div.className = 'message' + (isOwn ? ' own' : '');
+            div.innerHTML = `
+                <img src="${msg.senderPhoto || `https://ui-avatars.com/api/?name=${msg.senderName}&background=random`}" class="message-avatar">
+                <div class="message-content">
+                    <div class="message-sender">${msg.senderName}</div>
+                    <div>${msg.text}</div>
+                </div>`;
+            container.appendChild(div);
         });
+        container.scrollTop = container.scrollHeight;
+    });
 }
 
 // Отправка сообщения
 document.getElementById('send-btn').addEventListener('click', sendMessage);
-document.getElementById('message-input').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') sendMessage();
-});
+document.getElementById('message-input').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
 
 function sendMessage() {
     const input = document.getElementById('message-input');
     const text = input.value.trim();
-    
     if (!text || !currentChatId) return;
     
     db.collection('chats').doc(currentChatId).collection('messages').add({
         text: text,
         senderId: currentUser.uid,
-        senderName: currentUser.displayName,
+        senderName: currentUser.displayName || currentUser.email,
         senderPhoto: currentUser.photoURL,
         createdAt: firebase.firestore.FieldValue.serverTimestamp()
     });
-    
     input.value = '';
 }

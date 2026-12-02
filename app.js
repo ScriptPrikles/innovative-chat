@@ -1,7 +1,2 @@
-// Инициализация приложения
-console.log('Innovative Chat запущен!');
-
-// Обработка ошибок
-window.addEventListener('error', (e) => {
-    console.error('Ошибка:', e.error);
-});
+console.log("🚀 Innovative Chat запущен!");
+window.addEventListener('error', (e) => console.error('Ошибка:', e.error));

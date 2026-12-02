@@ -7,11 +7,30 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Экран входа -->
+    <!-- Экран входа и регистрации -->
     <div id="login-screen" class="screen active">
         <div class="login-box">
             <h1>🚀 Innovative Chat</h1>
-            <p>Общайся текстом и голосом</p>
+            <p>Текстовый и голосовой чат нового поколения</p>
+            
+            <!-- Форма ВХОДА -->
+            <div id="login-form">
+                <input type="email" id="login-email" placeholder="Email" class="auth-input">
+                <input type="password" id="login-password" placeholder="Пароль" class="auth-input">
+                <button id="login-btn" class="primary-btn">Войти</button>
+                <p class="toggle-text">Нет аккаунта? <a href="#" id="show-register">Зарегистрироваться</a></p>
+            </div>
+
+            <!-- Форма РЕГИСТРАЦИИ -->
+            <div id="register-form" style="display: none;">
+                <input type="email" id="reg-email" placeholder="Email" class="auth-input">
+                <input type="password" id="reg-password" placeholder="Пароль (мин. 6 символов)" class="auth-input">
+                <button id="register-btn" class="primary-btn">Зарегистрироваться</button>
+                <p class="toggle-text">Уже есть аккаунт? <a href="#" id="show-login">Войти</a></p>
+            </div>
+
+            <div class="divider"><span>ИЛИ</span></div>
+
             <button id="google-login-btn" class="google-btn">
                 <img src="https://www.google.com/favicon.ico" alt="Google">
                 Войти через Google
@@ -19,13 +38,15 @@
         </div>
     </div>
 
-    <!-- Главный экран -->
+    <!-- Главный экран приложения -->
     <div id="main-screen" class="screen">
-        <!-- Боковая панель -->
         <div class="sidebar">
             <div class="user-info">
                 <img id="user-avatar" src="" alt="Avatar">
-                <span id="user-name">Пользователь</span>
+                <div class="user-details">
+                    <span id="user-name">Пользователь</span>
+                    <button id="logout-btn" class="logout-btn">Выйти</button>
+                </div>
             </div>
             
             <div class="tabs">
@@ -33,24 +54,21 @@
                 <button class="tab-btn" data-tab="chats">Чаты</button>
             </div>
 
-            <!-- Список друзей -->
             <div id="friends-tab" class="tab-content active">
-                <input type="text" id="search-friend" placeholder="Поиск по email...">
-                <button id="add-friend-btn">Добавить друга</button>
+                <input type="text" id="search-friend" placeholder="Поиск друга по Email..." class="auth-input">
+                <button id="add-friend-btn" class="primary-btn">Добавить друга</button>
                 <div id="friends-list"></div>
             </div>
 
-            <!-- Список чатов -->
             <div id="chats-tab" class="tab-content">
                 <div id="chats-list"></div>
             </div>
         </div>
 
-        <!-- Область чата -->
         <div class="chat-area">
             <div class="chat-header">
-                <h2 id="chat-title">Выберите чат</h2>
-                <button id="voice-call-btn" class="voice-btn">🎤 Голосовой чат</button>
+                <h2 id="chat-title">Выберите чат или друга</h2>
+                <button id="voice-call-btn" class="voice-btn">🎤 Голосовой звонок</button>
             </div>
             
             <div id="messages-container"></div>
@@ -61,17 +79,16 @@
             </div>
         </div>
 
-        <!-- Голосовой чат -->
         <div id="voice-chat" class="voice-chat hidden">
             <div class="voice-controls">
-                <button id="mute-btn">🔇 Выкл. микрофон</button>
+                <button id="mute-btn">🔇 Микрофон выкл.</button>
                 <button id="end-call-btn">📞 Завершить</button>
             </div>
             <audio id="remote-audio" autoplay></audio>
         </div>
     </div>
 
-    <!-- Firebase SDK -->
+    <!-- Firebase SDK (Compat версия для простоты) -->
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-firestore-compat.js"></script>
